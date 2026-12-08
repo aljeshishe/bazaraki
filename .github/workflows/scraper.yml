@@ -29,17 +29,17 @@ jobs:
       env:
         BAZARAKI_PROXY: ${{ secrets.BAZARAKI_PROXY }}
       run: |
-        python - <<'PY'
+        uv run python - <<'PY'
         import os, sys, urllib.request
+        from bazaraki.middlewares import random_user_agent
         url = "https://www.bazaraki.com/api/v2/spa/adverts/count/"
         proxy = os.environ.get("BAZARAKI_PROXY", "")
         opener = urllib.request.build_opener(
             urllib.request.ProxyHandler({"http": proxy, "https": proxy} if proxy else {}))
-        opener.addheaders = [("User-Agent",
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0")]
         # A rotating proxy hands out a fresh exit IP per connection and some are refused,
         # so one rejection proves nothing — only a clean sweep does.
         for attempt in range(1, 6):
+            opener.addheaders = [("User-Agent", random_user_agent())]
             try:
                 with opener.open(url, timeout=30) as r:
                     print(f"  attempt {attempt}: {r.status} (proxy: {'yes' if proxy else 'no'})")

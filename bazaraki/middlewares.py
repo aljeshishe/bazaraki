@@ -3,6 +3,8 @@
 # See documentation in:
 # https://docs.scrapy.org/en/latest/topics/spider-middleware.html
 
+import random
+
 from scrapy import signals
 
 # useful for handling different item types with a single interface
@@ -101,3 +103,34 @@ class BazarakiDownloaderMiddleware:
 
     def spider_opened(self, spider):
         spider.logger.info("Spider opened: %s" % spider.name)
+
+
+_PLATFORMS = {
+    "firefox": [
+        "Macintosh; Intel Mac OS X 10.15",
+        "Windows NT 10.0; Win64; x64",
+        "X11; Linux x86_64",
+        "X11; Ubuntu; Linux x86_64",
+    ],
+    "chrome": [
+        "Macintosh; Intel Mac OS X 10_15_7",
+        "Windows NT 10.0; Win64; x64",
+        "X11; Linux x86_64",
+    ],
+}
+
+
+def random_user_agent() -> str:
+    if random.random() < 0.5:
+        version = random.randint(128, 148)
+        platform = random.choice(_PLATFORMS["firefox"])
+        return f"Mozilla/5.0 ({platform}; rv:{version}.0) Gecko/20100101 Firefox/{version}.0"
+    version = random.randint(130, 143)
+    platform = random.choice(_PLATFORMS["chrome"])
+    return f"Mozilla/5.0 ({platform}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{version}.0.0.0 Safari/537.36"
+
+
+# Cloudflare bans whichever single User-Agent string the crawl uses within a day.
+class RandomUserAgentMiddleware:
+    def process_request(self, request, spider):
+        request.headers["User-Agent"] = random_user_agent()

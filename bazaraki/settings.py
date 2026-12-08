@@ -75,7 +75,6 @@ DOWNLOAD_HANDLERS = {"https": "bazaraki.handlers.FreshConnectionDownloadHandler"
 # Override the default request headers:
 DEFAULT_REQUEST_HEADERS = {
     "Host": "www.bazaraki.com",
-    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0",
     # Field and category names are language dependent — pin English so the columns stay stable.
     "Accept-Language": "en"
     # "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36",
@@ -96,9 +95,9 @@ SPIDER_MIDDLEWARES = {
 
 # Enable or disable downloader middlewares
 # See https://docs.scrapy.org/en/latest/topics/downloader-middleware.html
-#DOWNLOADER_MIDDLEWARES = {
-#    "bazaraki.middlewares.BazarakiDownloaderMiddleware": 543,
-#}
+DOWNLOADER_MIDDLEWARES = {
+    "bazaraki.middlewares.RandomUserAgentMiddleware": 400,
+}
 
 # Enable or disable extensions
 # See https://docs.scrapy.org/en/latest/topics/extensions.html
